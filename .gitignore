@@ -12,3 +12,6 @@
 # Ignore everything in Scripts except C# files
 /Assets/Scripts/*
 !/Assets/Scripts/*.cs
+
+# Make an exception for other files containing C# files.
+!/Assets/Scripts/NetworkScripts
