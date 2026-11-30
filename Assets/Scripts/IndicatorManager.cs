@@ -6,9 +6,12 @@ public class IndicatorManager: MonoBehaviour
     private Camera cam;
     [SerializeField] private GameObject hoverIndicator;
     [SerializeField] private GameObject selectIndicator;
+    [SerializeField] private LayerMask selectionMask;
     private GameObject hover;
     private GameObject select;
     private MeshRenderer hoverMesh;
+    private Vector3 raycastPoint; //Stores vector3 of raycast hit.
+    private bool ShowArrow; 
 
     private void Awake()
     {
@@ -39,24 +42,43 @@ public class IndicatorManager: MonoBehaviour
         }
     }
 
+    public Vector3 GetRaycast()
+    {
+        return raycastPoint;
+    }
+
+    public bool GetShowArrow()
+    {
+        return ShowArrow;
+    }
+
     void Update() // Update is called once per frame
     {
         Vector2 mousePos = Mouse.current.position.ReadValue(); //Gets the position of the mouse.
         Ray ray = cam.ScreenPointToRay(mousePos); //Create a Ray that goes from the current camera's position to the position of the mouse.
         
 
-        if (Physics.Raycast(ray, out RaycastHit hit)) //If ray hits a collider.
+        if (Physics.Raycast(ray, out RaycastHit hit, Mathf.Infinity, selectionMask)) //If ray hits a collider.
         {
+            
             if (hit.collider.CompareTag("Dice")) //if Collider is from a Dice.
             {
                 hover.transform.position = hit.collider.transform.position;
                 hoverMesh.enabled = true;
+                ShowArrow = false;
                 //make indicator appear on the Dice.
             }
             else //If there is no selected Die.
             {
                 hoverMesh.enabled = false;
+                ShowArrow = true;
             }
+            raycastPoint = hit.point; //store point of collision.
+            
+        }
+        else
+        {
+            ShowArrow = false;
         }
     }
 }
